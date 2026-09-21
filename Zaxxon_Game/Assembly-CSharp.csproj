@@ -62,6 +62,9 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Assets\TutorialInfo\Readme.cs" />
+    <Compile Include="Assets\MyScript\PlayerController.cs" />
+    <Compile Include="Assets\Input\PlayerInputActions.cs" />
+    <Compile Include="Assets\MyScript\SmoothCameraFollow.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Assets\TutorialInfo\StyleSheets\ReadmeEditor.uss" />
