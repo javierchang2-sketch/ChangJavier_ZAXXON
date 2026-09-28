@@ -34,7 +34,7 @@ public class PlayerController : MonoBehaviour
         // Sumamos directamente a la posición global
         Vector3 targetPosition = transform.position + movement;
 
-        // Limita el movimiento dentro de la pantalla
+        // Limita el movimiento dentro de la pantalla / zona mediante el muro invisible
         targetPosition.x = Mathf.Clamp(targetPosition.x, -moveLimits.x, moveLimits.x);
         targetPosition.y = Mathf.Clamp(targetPosition.y, -moveLimits.y, moveLimits.y);
 
