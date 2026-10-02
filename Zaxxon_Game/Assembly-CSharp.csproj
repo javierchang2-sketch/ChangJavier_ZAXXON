@@ -64,6 +64,8 @@
     <Compile Include="Assets\TutorialInfo\Readme.cs" />
     <Compile Include="Assets\MyScript\PlayerController.cs" />
     <Compile Include="Assets\Input\PlayerInputActions.cs" />
+    <Compile Include="Assets\MyScript\ObstacleSpawner.cs" />
+    <Compile Include="Assets\MyScript\ObstacleMovement.cs" />
     <Compile Include="Assets\MyScript\SmoothCameraFollow.cs" />
   </ItemGroup>
   <ItemGroup>

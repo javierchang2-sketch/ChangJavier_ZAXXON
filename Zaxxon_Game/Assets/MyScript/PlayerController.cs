@@ -14,7 +14,7 @@ public class PlayerController : MonoBehaviour
 
     private Vector2 inputVector;
 
-    // Recibe el Input de las teclas o stick del gamepad
+    // SISTEMA DE INPUT: Lee los datos de dirección (stick analógico / cursores) de forma fluida
     public void OnMove(InputValue value)
     {
         inputVector = value.Get<Vector2>();
@@ -28,13 +28,13 @@ public class PlayerController : MonoBehaviour
 
     private void MovePlayer()
     {
-        // Se mueve en X (izquierda/derecha) y en Y (arriba/abajo) en espacio global
+        // Movimiento en los ejes X e Y escalado por velocidad y tiempo
         Vector3 movement = new Vector3(inputVector.x, inputVector.y, 0f) * speed * Time.deltaTime;
 
-        // Sumamos directamente a la posición global
+        // Calculamos la posición deseada antes de aplicar las restricciones
         Vector3 targetPosition = transform.position + movement;
 
-        // Limita el movimiento dentro de la pantalla / zona mediante el muro invisible
+        // LÍMITES DE PANTALLA: Restringe el movimiento del jugador dentro de los "muros invisibles" en X e Y
         targetPosition.x = Mathf.Clamp(targetPosition.x, -moveLimits.x, moveLimits.x);
         targetPosition.y = Mathf.Clamp(targetPosition.y, -moveLimits.y, moveLimits.y);
 
@@ -43,10 +43,11 @@ public class PlayerController : MonoBehaviour
 
     private void RotatePlayer()
     {
-        // Inclinación visual (Pitch y Roll) sobre la orientación base
+        // INCLINACIÓN VISUAL (TILT): Calcula el cabeceo (Pitch) y pandeo (Roll) según la dirección de movimiento
         float targetPitch = -inputVector.y * bankAngleX;
         float targetRoll = -inputVector.x * bankAngleZ;
 
+        // SUAVIZADO DE ROTACIÓN: Aplica Quaternion.Lerp para realizar un giro fluido al desplazarse
         Quaternion targetRotation = Quaternion.Euler(targetPitch, 0f, targetRoll);
         transform.localRotation = Quaternion.Lerp(transform.localRotation, targetRotation, Time.deltaTime * bankSpeed);
     }

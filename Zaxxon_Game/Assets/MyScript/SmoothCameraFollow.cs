@@ -6,7 +6,7 @@ public class SmoothCameraFollow : MonoBehaviour
     public Transform target;
 
     [Header("Parámetros de Seguimiento")]
-    public Vector3 offset = new Vector3(0f, 0f, -12sf);
+    public Vector3 offset = new Vector3(0f, 0f, -12f);
     public float smoothSpeed = 5f;
 
     void Start()
