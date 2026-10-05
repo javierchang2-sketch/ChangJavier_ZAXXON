@@ -7,16 +7,16 @@ public class ObstacleSpawner : MonoBehaviour
     [SerializeField] private GameObject[] obstaclePrefabs;
 
     // DISTANCIA: Separación deseada entre un obstáculo y el siguiente (en metros)
-    [SerializeField] private float distanceBetweenObstacles = 20f;
+    [SerializeField] private float distanceBetweenObstacles = 15f;
 
     // VELOCIDAD: La velocidad a la que se van a mover los obstáculos
-    [SerializeField] private float obstacleSpeed = 10f;
+    [SerializeField] private float obstacleSpeed = 40f;
 
     // DISTANCIA DE APARICIÓN: Cuán lejos por delante de la nave van a nacer durante el juego
-    [SerializeField] private float spawnDistanceZ = 80f;
+    [SerializeField] private float spawnDistanceZ = 400f;
 
     // POBLACIÓN INICIAL: Cantidad de enemigos intermedios al pulsar Play y su rango en Z
-    [SerializeField] private int initialCount = 10;
+    [SerializeField] private int initialCount = 15;
     [SerializeField] private float initialDistanceSpan = 150f;
 
     // LÍMITES EN PANTALLA: Rango de posiciones aleatorias a lo ancho (X) y alto (Y)

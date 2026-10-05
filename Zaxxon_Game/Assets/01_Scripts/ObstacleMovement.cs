@@ -50,7 +50,7 @@ public class ObstacleMovement : MonoBehaviour
         // 3. LIMPIEZA Y DESTRUCCIÓN (RETO DEL PROFE):
         // Comprobamos si tenemos al jugador y si la posición en Z del obstáculo ha sobrepasado a la nave
         // (es decir, cuando el obstáculo queda a más de 5 unidades POR DETRÁS de la nave).
-        if (playerTransform != null && transform.position.z < playerTransform.position.z - 10f)
+        if (playerTransform != null && transform.position.z < playerTransform.position.z - 20f)
         {
             // Destroy borra este objeto de la escena de Unity.
             // Esto es crucial para liberar memoria RAM y evitar que la escena se llene de objetos invisibles.
