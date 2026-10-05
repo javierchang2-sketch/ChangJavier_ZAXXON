@@ -207,7 +207,7 @@ Transform:
   m_GameObject: {fileID: 330585543}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: -12}
+  m_LocalPosition: {x: 0, y: 3, z: -20}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -414,7 +414,7 @@ GameObject:
   - component: {fileID: 444252685}
   m_Layer: 0
   m_Name: Player
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -448,7 +448,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c6ced6db72c736a47994ae43255cc89a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
-  speed: 30
+  speed: 40
   moveLimits: {x: 40, y: 20}
   bankAngleX: 30
   bankAngleZ: 30
@@ -576,9 +576,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ObstacleSpawner
   obstaclePrefabs:
   - {fileID: 8761421359001998773, guid: 7d7b9ecc6ae692e4181e5fe13658d244, type: 3}
-  distanceBetweenObstacles: 5
-  obstacleSpeed: 25
-  spawnDistanceZ: 40
+  - {fileID: 6736584361450224709, guid: 8cdea827087936a43a8a2d6068b09844, type: 3}
+  distanceBetweenObstacles: 30
+  obstacleSpeed: 40
+  spawnDistanceZ: 400
+  initialCount: 10
+  initialDistanceSpan: 150
   spawnLimitsX: {x: -40, y: 40}
   spawnLimitsY: {x: -20, y: 20}
   playerTransform: {fileID: 444252681}
@@ -591,7 +594,7 @@ Transform:
   m_GameObject: {fileID: 660028848}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 4.72109, y: 0, z: 300}
+  m_LocalPosition: {x: 0, y: 0, z: 400}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -675,7 +678,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 7, y: 0.5, z: 2}
+  m_LocalScale: {x: 10.629499, y: 0.75925, z: 3.037}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 444252681}
@@ -787,7 +790,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 2, y: 2, z: 5}
+  m_LocalScale: {x: 3.037, y: 3.037, z: 7.5924997}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 444252681}

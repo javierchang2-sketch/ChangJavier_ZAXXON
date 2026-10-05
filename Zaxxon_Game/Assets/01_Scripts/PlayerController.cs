@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 public class PlayerController : MonoBehaviour
 {
     [Header("Parámetros de Movimiento")]
-    [SerializeField] private float speed = 10f;
+    [SerializeField] public float speed = 30f;
     [SerializeField] private Vector2 moveLimits = new Vector2(8f, 4.5f);
 
     [Header("Inclinación Visual (Tilt)")]
