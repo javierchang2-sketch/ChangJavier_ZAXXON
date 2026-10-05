@@ -448,7 +448,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c6ced6db72c736a47994ae43255cc89a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
-  speed: 40
+  speed: 50
   moveLimits: {x: 40, y: 20}
   bankAngleX: 30
   bankAngleZ: 30
@@ -577,8 +577,8 @@ MonoBehaviour:
   obstaclePrefabs:
   - {fileID: 8761421359001998773, guid: 7d7b9ecc6ae692e4181e5fe13658d244, type: 3}
   - {fileID: 6736584361450224709, guid: 8cdea827087936a43a8a2d6068b09844, type: 3}
-  distanceBetweenObstacles: 15
-  obstacleSpeed: 40
+  distanceBetweenObstacles: 5
+  obstacleSpeed: 50
   spawnDistanceZ: 400
   initialCount: 15
   initialDistanceSpan: 150
