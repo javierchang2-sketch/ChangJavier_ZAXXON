@@ -20,7 +20,7 @@ public class ObstacleSpawner : MonoBehaviour
     [SerializeField] private float initialDistanceSpan = 150f;
 
     // LÍMITES EN PANTALLA: Rango de posiciones aleatorias a lo ancho (X) y alto (Y)
-    [SerializeField] private Vector2 spawnLimitsX = new Vector2(-40f, 40f);
+    [SerializeField] private Vector2 spawnLimitsX = new Vector2(-50f, 50f);
     [SerializeField] private Vector2 spawnLimitsY = new Vector2(-30f, 30f);
 
     // REFERENCIA AL JUGADOR: Para saber la posición actual de la nave en el mapa
