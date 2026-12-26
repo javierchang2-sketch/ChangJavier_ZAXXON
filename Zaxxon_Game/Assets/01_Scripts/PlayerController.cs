@@ -1,209 +1,219 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
+using UnityEngine.SceneManagement;
+using TMPro;
 
 public class PlayerController : MonoBehaviour
 {
-    // =========================================================================
-    // CONFIGURACIÓN DE MOVIMIENTO Y NAVEGACIÓN
-    // =========================================================================
-    [Header("Parámetros de Movimiento")]
-    [SerializeField] public float speed = 30f; // Velocidad de desplazamiento de la nave
-    [SerializeField] private Vector2 moveLimits = new Vector2(8f, 4.5f); // Limites horizontales (X) y verticales (Y) de la pantalla
+    [Header("Movimiento")]
+    [SerializeField] public float speed = 30f;
+    [SerializeField] private Vector2 moveLimits = new Vector2(8f, 4.5f);
 
-    [Header("Inclinación Visual (Tilt)")]
-    [SerializeField] private float bankAngleX = 15f; // Grados de inclinación hacia arriba/abajo (Pitch)
-    [SerializeField] private float bankAngleZ = 20f; // Grados de inclinación hacia los lados (Roll)
-    [SerializeField] private float bankSpeed = 5f;   // Velocidad de respuesta para suavizar el giro
+    [Header("Inclinacion")]
+    [SerializeField] private float bankAngleX = 15f;
+    [SerializeField] private float bankAngleZ = 20f;
+    [SerializeField] private float bankSpeed = 5f;
 
-    // =========================================================================
-    // CONFIGURACIÓN DE SALUD, DAÑO E INVULNERABILIDAD
-    // =========================================================================
-    [Header("Sistema de Salud y Vida")]
-    [SerializeField] private float maxHealth = 100f;       // Vida máxima del jugador
-    [SerializeField] private float currentHealth;          // Vida actual durante la partida
-    [SerializeField] private float enemyDamage = 20f;      // Cantidad de vida que resta un enemigo
-    [SerializeField] private float obstacleDamage = 10f;   // Cantidad de vida que resta un obstáculo
+    [Header("Vida y Escudo")]
+    [SerializeField] private float maxHealth = 100f;
+    [SerializeField] private float currentHealth;
+    [SerializeField] private float maxShield = 50f;
+    [SerializeField] private float currentShield;
+    [SerializeField] private float enemyDamage = 20f;
+    [SerializeField] private float obstacleDamage = 10f;
+
+    [Header("HUD")]
+    [SerializeField] private Image healthBarFill;
+    [SerializeField] private Image shieldBarFill;
+    [SerializeField] private TextMeshProUGUI scoreText;
+    [SerializeField] private GameObject gameOverPanel;
+
+    private int currentScore = 0;
+    private bool isDead = false;
 
     [Header("Invulnerabilidad")]
-    [SerializeField] private float invulnerabilityDuration = 1.5f; // Tiempo (en segundos) que el jugador es inmune tras recibir un golpe
-    [SerializeField] private float blinkInterval = 0.1f;           // Tiempo (en segundos) entre cada encendido y apagado de la nave al parpadear
-    private bool isInvulnerable = false;                           // Estado que indica si la nave está en periodo de inmunidad
+    [SerializeField] private float invulnerabilityDuration = 1.5f;
+    [SerializeField] private float blinkInterval = 0.1f;
+    private bool isInvulnerable = false;
 
-    [Header("Efectos Visuales (Opcionales)")]
-    [SerializeField] private GameObject explosionPrefab; // Prefab con efecto de partículas para la destrucción final
-    [SerializeField] private GameObject hitEffectPrefab;  // Prefab con efecto visual para un impacto que no destruye la nave
+    [Header("Efectos")]
+    [SerializeField] private GameObject explosionPrefab;
+    [SerializeField] private GameObject hitEffectPrefab;
 
-    // VARIABLES INTERNAS DE CONTROL
-    private Vector2 inputVector;            // Guarda la dirección introducida por el usuario
-    private Renderer[] playerRenderers;     // Guardará todos los renderizadores (mallas 3D) de la nave para poder ocultarlos al parpadear
+    private Vector2 inputVector;
+    private Renderer[] playerRenderers;
 
-    // =========================================================================
-    // INICIALIZACIÓN
-    // =========================================================================
     private void Awake()
     {
-        // Establecemos la vida inicial al valor máximo configurado
+        Time.timeScale = 1f;
         currentHealth = maxHealth;
+        currentShield = maxShield;
+        currentScore = 0;
+        isDead = false;
 
-        // Obtenemos todos los componentes Renderer (visuales) de la nave y sus objetos hijos
-        // Esto permite hacer parpadear modelos 3D complejos compuestos por varias piezas
+        if (gameOverPanel != null)
+            gameOverPanel.SetActive(false);
+
+        UpdateHealthUI();
+        if (scoreText != null)
+            scoreText.text = "Enemies Dodged: 0";
+
         playerRenderers = GetComponentsInChildren<Renderer>();
     }
 
-    // SISTEMA DE INPUT (NUEVO INPUT SYSTEM DE UNITY)
-    // Lee los datos de dirección (stick analógico / teclado) enviados por la acción OnMove
     public void OnMove(InputValue value)
     {
         inputVector = value.Get<Vector2>();
     }
 
-    // =========================================================================
-    // BUCLE PRINCIPAL DEL JUEGO (CÁLCULO DE MOVIMIENTO Y GIRO)
-    // =========================================================================
     void Update()
     {
+        if (isDead) return;
+
         MovePlayer();
         RotatePlayer();
     }
 
     private void MovePlayer()
     {
-        // Calculamos el desplazamiento según la entrada del usuario, la velocidad y el tiempo transcurrido
         Vector3 movement = new Vector3(inputVector.x, inputVector.y, 0f) * speed * Time.deltaTime;
-
-        // Determinamos la posición teórica a la que se movería la nave
         Vector3 targetPosition = transform.position + movement;
 
-        // LÍMITES DE PANTALLA: Con Mathf.Clamp evitamos que la nave salga de los márgenes de la cámara
+        // Limitamos la nave para que no salga de la pantalla
         targetPosition.x = Mathf.Clamp(targetPosition.x, -moveLimits.x, moveLimits.x);
         targetPosition.y = Mathf.Clamp(targetPosition.y, -moveLimits.y, moveLimits.y);
 
-        // Aplicamos la posición final ya restringida al transform de la nave
         transform.position = targetPosition;
     }
 
     private void RotatePlayer()
     {
-        // INCLINACIÓN VISUAL (TILT): Calculamos la rotación deseada según la dirección del movimiento
         float targetPitch = -inputVector.y * bankAngleX;
         float targetRoll = -inputVector.x * bankAngleZ;
 
-        // Convertimos los ángulos de rotación en una estructura Quaternion
         Quaternion targetRotation = Quaternion.Euler(targetPitch, 0f, targetRoll);
-
-        // SUAVIZADO DE ROTACIÓN: Interpolamos suavemente entre la rotación actual y la deseada
         transform.localRotation = Quaternion.Lerp(transform.localRotation, targetRotation, Time.deltaTime * bankSpeed);
     }
 
-    // =========================================================================
-    // DETECCIÓN DE COLISIONES
-    // =========================================================================
     private void OnTriggerEnter(Collider other)
     {
-        // Si la nave se encuentra en estado de invulnerabilidad, ignoramos la colisión por completo
-        if (isInvulnerable) return;
+        if (isInvulnerable || isDead) return;
 
-        // Verificamos el tipo de objeto detectado mediante su etiqueta (Tag)
         if (other.CompareTag("Enemy"))
         {
-            // Aplicamos el daño correspondiente a un enemigo
             TakeDamage(enemyDamage, other.gameObject);
         }
         else if (other.CompareTag("Obstacle"))
         {
-            // Aplicamos el daño correspondiente a un obstáculo
             TakeDamage(obstacleDamage, other.gameObject);
         }
     }
 
-    // =========================================================================
-    // LÓGICA DE DAÑO Y VIDA
-    // =========================================================================
     private void TakeDamage(float damage, GameObject target)
     {
-        // Restamos el daño a la vida actual
-        currentHealth -= damage;
-        Debug.Log("¡Colisión con " + target.name + "! Vida restante: " + currentHealth + " HP");
-
-        // Si tenemos asignado un efecto visual de impacto, lo instanciamos en el punto del choque
-        if (hitEffectPrefab != null)
+        // Primero quita escudo, si no queda pasa a la vida
+        if (currentShield > 0f)
         {
-            Instantiate(hitEffectPrefab, target.transform.position, Quaternion.identity);
+            if (currentShield >= damage)
+            {
+                currentShield -= damage;
+                damage = 0f;
+            }
+            else
+            {
+                damage -= currentShield;
+                currentShield = 0f;
+            }
         }
 
-        // Destruimos inmediatamente el objeto enemigo u obstáculo que chocó contra el jugador
+        if (damage > 0f)
+        {
+            currentHealth -= damage;
+            if (currentHealth < 0f) currentHealth = 0f;
+        }
+
+        UpdateHealthUI();
+
+        if (hitEffectPrefab != null)
+            Instantiate(hitEffectPrefab, target.transform.position, Quaternion.identity);
+
         Destroy(target);
 
-        // Comprobamos si la vida se ha agotado por completo
         if (currentHealth <= 0f)
-        {
-            // Si la vida es cero o menor, se activa el proceso de muerte
             Die();
-        }
         else
-        {
-            // Si el jugador sigue vivo, iniciamos la rutina de invulnerabilidad temporal y parpadeo
             StartCoroutine(InvulnerabilityRoutine());
-        }
     }
 
-    // MÉTODOS DE DESTRUCCIÓN DEL JUGADOR
+    private void UpdateHealthUI()
+    {
+        // Escalamos en X con el pivot en 0 para que la barra baje hacia la izquierda
+        if (healthBarFill != null)
+            healthBarFill.rectTransform.localScale = new Vector3(currentHealth / maxHealth, 1f, 1f);
+
+        if (shieldBarFill != null)
+            shieldBarFill.rectTransform.localScale = new Vector3(currentShield / maxShield, 1f, 1f);
+    }
+
+    public void AddScore(int amount)
+    {
+        if (isDead) return;
+
+        currentScore += amount;
+
+        if (scoreText != null)
+            scoreText.text = "Enemies Dodged: " + currentScore;
+    }
+
     private void Die()
     {
-        Debug.Log("¡El jugador ha sido destruido!");
+        isDead = true;
 
-        // Si hay asignado un Prefab de explosión final, lo creamos en la ubicación de la nave
         if (explosionPrefab != null)
-        {
             Instantiate(explosionPrefab, transform.position, Quaternion.identity);
-        }
 
-        // Destruimos el objeto del jugador de la escena
-        Destroy(gameObject);
+        SetRenderersEnabled(false);
+
+        if (gameOverPanel != null)
+            gameOverPanel.SetActive(true);
+
+        Time.timeScale = 0f;
     }
 
-    // =========================================================================
-    // RUTINA DE INVULNERABILIDAD Y PARPADEO (CORRUTINA)
-    // =========================================================================
+    public void RestartGame()
+    {
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+    }
+
     private IEnumerator InvulnerabilityRoutine()
     {
-        // Activamos la bandera para evitar recibir daño mientras dura la corrutina
         isInvulnerable = true;
-        float elapsed = 0f; // Contador del tiempo transcurrido
+        float elapsed = 0f;
 
-        // Repetimos el parpadeo mientras el tiempo transcurrido no supere la duración establecida
         while (elapsed < invulnerabilityDuration)
         {
-            // Desactivamos la visibilidad de la nave
             SetRenderersEnabled(false);
-            yield return new WaitForSeconds(blinkInterval); // Esperamos el tiempo de intervalo
+            yield return new WaitForSeconds(blinkInterval);
 
-            // Activamos la visibilidad de la nave
             SetRenderersEnabled(true);
-            yield return new WaitForSeconds(blinkInterval); // Esperamos el tiempo de intervalo
+            yield return new WaitForSeconds(blinkInterval);
 
-            // Sumamos el tiempo consumido en una secuencia completa de apagado/encendido
             elapsed += blinkInterval * 2f;
         }
 
-        // Nos aseguramos de que la nave quede visible al finalizar la invulnerabilidad
         SetRenderersEnabled(true);
-        // Desactivamos el estado de inmunidad para volver a recibir daño
         isInvulnerable = false;
     }
 
-    // MÉTODO AUXILIAR PARA ACTIVAR/DESACTIVAR EL VISUAL DE LA NAVE
     private void SetRenderersEnabled(bool enabled)
     {
-        // Recorremos todos los renderizadores encontrados en el objeto y sus hijos
         foreach (Renderer rend in playerRenderers)
         {
-            // Verificamos que el objeto siga existiendo antes de cambiar su estado
             if (rend != null)
-            {
                 rend.enabled = enabled;
-            }
         }
     }
 }

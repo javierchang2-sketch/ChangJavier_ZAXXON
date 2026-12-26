@@ -17,7 +17,7 @@ public class ObstacleSpawner : MonoBehaviour
 
     // POBLACIÓN INICIAL: Cantidad de enemigos intermedios al pulsar Play y su rango en Z
     [SerializeField] private int initialCount = 15;
-    [SerializeField] private float initialDistanceSpan = 150f;
+    [SerializeField] private float initialDistanceSpan = 280f;
 
     // LÍMITES EN PANTALLA: Rango de posiciones aleatorias a lo ancho (X) y alto (Y)
     [SerializeField] private Vector2 spawnLimitsX = new Vector2(-50f, 50f);
@@ -48,8 +48,8 @@ public class ObstacleSpawner : MonoBehaviour
             // Distancia entre cada uno de los enemigos iniciales
             float step = initialDistanceSpan / initialCount;
 
-            // Posición Z con margen de seguridad (+20f) para que no nazcan encima de la nave
-            float zPos = playerTransform.position.z + 150f + (i * step);
+            // Posición Z con margen de seguridad (+280f) para que no nazcan encima de la nave
+            float zPos = playerTransform.position.z + 280f + (i * step);
 
             // Creamos el enemigo en esa coordenada Z
             SpawnObstacleAtPosition(zPos);
