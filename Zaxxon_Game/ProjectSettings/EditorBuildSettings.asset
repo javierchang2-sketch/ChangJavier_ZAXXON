@@ -6,8 +6,11 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/00_Scenes/SampleScene.unity
-    guid: 99c9720ab356a0642a771bea13969a05
+    path: Assets/00_Scenes/Menu_Principal.unity
+    guid: cd43e7c7476396945b784e58bb4ef429
+  - enabled: 1
+    path: Assets/00_Scenes/Game_Zaxxon.unity
+    guid: 60d398d195cc0ad43bd10f128c385db1
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

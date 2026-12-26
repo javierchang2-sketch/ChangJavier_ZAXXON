@@ -29,7 +29,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private Image shieldBarFill;
     [SerializeField] private TextMeshProUGUI scoreText;
     [SerializeField] private GameObject gameOverPanel;
-    [SerializeField] private string menuSceneName = "MenuPrincipal";
+    [SerializeField] private string menuSceneName = "Menu_Principal";
 
     private int currentScore = 0;
     private bool isDead = false;

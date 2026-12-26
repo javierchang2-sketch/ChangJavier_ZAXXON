@@ -995,7 +995,7 @@ MonoBehaviour:
   shieldBarFill: {fileID: 316160405}
   scoreText: {fileID: 1794197557}
   gameOverPanel: {fileID: 1310870657}
-  menuSceneName: MenuPrincipal
+  menuSceneName: Menu_Principal
   invulnerabilityDuration: 1.5
   blinkInterval: 0.1
   explosionPrefab: {fileID: 0}
