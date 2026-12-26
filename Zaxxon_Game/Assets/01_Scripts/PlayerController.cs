@@ -8,7 +8,7 @@ using TMPro;
 public class PlayerController : MonoBehaviour
 {
     [Header("Movimiento")]
-    [SerializeField] public float speed = 30f;
+    [SerializeField] public float speed = 60f;
     [SerializeField] private Vector2 moveLimits = new Vector2(8f, 4.5f);
 
     [Header("Inclinacion")]
@@ -29,6 +29,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private Image shieldBarFill;
     [SerializeField] private TextMeshProUGUI scoreText;
     [SerializeField] private GameObject gameOverPanel;
+    [SerializeField] private string menuSceneName = "MenuPrincipal";
 
     private int currentScore = 0;
     private bool isDead = false;
@@ -45,6 +46,7 @@ public class PlayerController : MonoBehaviour
     private Vector2 inputVector;
     private Renderer[] playerRenderers;
 
+    // Inicializa valores, oculta el Game Over y prepara la interfaz
     private void Awake()
     {
         Time.timeScale = 1f;
@@ -63,11 +65,13 @@ public class PlayerController : MonoBehaviour
         playerRenderers = GetComponentsInChildren<Renderer>();
     }
 
+    // Recoge la entrada del jugador desde el Input System
     public void OnMove(InputValue value)
     {
         inputVector = value.Get<Vector2>();
     }
 
+    // Actualiza el movimiento y la inclinación mientras la nave siga viva
     void Update()
     {
         if (isDead) return;
@@ -76,18 +80,19 @@ public class PlayerController : MonoBehaviour
         RotatePlayer();
     }
 
+    // Desplaza la nave dentro de los límites de la pantalla
     private void MovePlayer()
     {
         Vector3 movement = new Vector3(inputVector.x, inputVector.y, 0f) * speed * Time.deltaTime;
         Vector3 targetPosition = transform.position + movement;
 
-        // Limitamos la nave para que no salga de la pantalla
         targetPosition.x = Mathf.Clamp(targetPosition.x, -moveLimits.x, moveLimits.x);
         targetPosition.y = Mathf.Clamp(targetPosition.y, -moveLimits.y, moveLimits.y);
 
         transform.position = targetPosition;
     }
 
+    // Inclina la nave suavemente según la dirección del movimiento
     private void RotatePlayer()
     {
         float targetPitch = -inputVector.y * bankAngleX;
@@ -97,6 +102,7 @@ public class PlayerController : MonoBehaviour
         transform.localRotation = Quaternion.Lerp(transform.localRotation, targetRotation, Time.deltaTime * bankSpeed);
     }
 
+    // Detecta colisiones con enemigos y obstáculos
     private void OnTriggerEnter(Collider other)
     {
         if (isInvulnerable || isDead) return;
@@ -111,9 +117,9 @@ public class PlayerController : MonoBehaviour
         }
     }
 
+    // Aplica el daño primero al escudo y después a la vida
     private void TakeDamage(float damage, GameObject target)
     {
-        // Primero quita escudo, si no queda pasa a la vida
         if (currentShield > 0f)
         {
             if (currentShield >= damage)
@@ -147,9 +153,9 @@ public class PlayerController : MonoBehaviour
             StartCoroutine(InvulnerabilityRoutine());
     }
 
+    // Actualiza el tamaño visual de las barras de vida y escudo
     private void UpdateHealthUI()
     {
-        // Escalamos en X con el pivot en 0 para que la barra baje hacia la izquierda
         if (healthBarFill != null)
             healthBarFill.rectTransform.localScale = new Vector3(currentHealth / maxHealth, 1f, 1f);
 
@@ -157,6 +163,7 @@ public class PlayerController : MonoBehaviour
             shieldBarFill.rectTransform.localScale = new Vector3(currentShield / maxShield, 1f, 1f);
     }
 
+    // Suma puntos al contador y lo refleja en pantalla
     public void AddScore(int amount)
     {
         if (isDead) return;
@@ -167,6 +174,7 @@ public class PlayerController : MonoBehaviour
             scoreText.text = "Enemies Dodged: " + currentScore;
     }
 
+    // Gestiona la muerte del jugador, muestra el panel de Game Over y pausa el juego
     private void Die()
     {
         isDead = true;
@@ -182,12 +190,21 @@ public class PlayerController : MonoBehaviour
         Time.timeScale = 0f;
     }
 
+    // Reanuda el tiempo y recarga la escena actual
     public void RestartGame()
     {
         Time.timeScale = 1f;
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
+    // Reanuda el tiempo y carga la escena del menú principal
+    public void GoToMenu()
+    {
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(menuSceneName);
+    }
+
+    // Activa la invulnerabilidad temporal con efecto de parpadeo tras recibir daño
     private IEnumerator InvulnerabilityRoutine()
     {
         isInvulnerable = true;
@@ -208,6 +225,7 @@ public class PlayerController : MonoBehaviour
         isInvulnerable = false;
     }
 
+    // Activa o desactiva todos los renderers de la nave
     private void SetRenderersEnabled(bool enabled)
     {
         foreach (Renderer rend in playerRenderers)
