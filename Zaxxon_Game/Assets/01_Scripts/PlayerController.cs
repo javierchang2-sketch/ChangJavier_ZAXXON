@@ -145,7 +145,8 @@ public class PlayerController : MonoBehaviour
         if (hitEffectPrefab != null)
             Instantiate(hitEffectPrefab, target.transform.position, Quaternion.identity);
 
-        Destroy(target);
+        // Destruye el objeto padre completo (cuerpo + aros)
+        Destroy(target.transform.root.gameObject);
 
         if (currentHealth <= 0f)
             Die();
